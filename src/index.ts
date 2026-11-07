@@ -228,6 +228,19 @@ export default function dgmoIntegration(
           );
           injectScript('page', readFileSync(renderJsPath, 'utf8'));
         }
+
+        // Fold in the page, `fold: true` only (#1741). The plugin already got
+        // the option, so foldable blocks carry the data this module redraws
+        // them from. Opt-in for the same reason as the renderer above: its
+        // first-use import of the renderer makes the bundler emit the
+        // renderer's chunks, and a site that does not fold should not ship
+        // them.
+        if (options.fold === true) {
+          const foldJsPath = fileURLToPath(
+            import.meta.resolve('remark-dgmo/client-fold.js')
+          );
+          injectScript('page', readFileSync(foldJsPath, 'utf8'));
+        }
       },
     },
   };

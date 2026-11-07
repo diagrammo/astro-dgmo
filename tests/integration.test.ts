@@ -83,6 +83,39 @@ describe('astro-dgmo integration shim', () => {
     });
   });
 
+  // Fold in the page is opt-in (#1741): without `fold: true` the page gets
+  // no fold code, so the bundler never reaches the renderer's chunks.
+  describe('fold in the page (#1741)', () => {
+    async function setup(options?: Parameters<typeof dgmoIntegration>[0]) {
+      const injectScript = vi.fn();
+      const updateConfig = vi.fn();
+      await dgmoIntegration(options).hooks['astro:config:setup']!({
+        updateConfig,
+        injectScript,
+      } as never);
+      const [, opts] = updateConfig.mock.calls[0][0].markdown.remarkPlugins[0];
+      const pageScripts = (injectScript.mock.calls as [string, string][])
+        .filter(([stage]) => stage === 'page')
+        .map(([, code]) => code);
+      return { opts, pageScripts };
+    }
+
+    it('injects no fold code by default', async () => {
+      const { opts, pageScripts } = await setup();
+      expect(opts.fold).toBeUndefined();
+      expect(pageScripts).toHaveLength(1);
+      expect(pageScripts.some((c) => c.includes('dgmo:folded'))).toBe(false);
+    });
+
+    it('under fold: true passes it to the plugin and injects client-fold.js', async () => {
+      const { opts, pageScripts } = await setup({ fold: true });
+      expect(opts.fold).toBe(true);
+      expect(pageScripts).toHaveLength(2);
+      expect(pageScripts[1]).toContain('dgmo:folded');
+      expect(pageScripts[0]).not.toContain('dgmo:folded');
+    });
+  });
+
   it('preserves user-supplied legacyClassNames in addition to the astro-dgmo aliases', async () => {
     const integration = dgmoIntegration({
       legacyClassNames: ['custom-alias'],

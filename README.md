@@ -183,6 +183,27 @@ integrations: [dgmo({ liveLink: { refresh: 'render' } })];
 The full behaviour, including what each kind of failure does to your build, is in
 the [`remark-dgmo` README](https://github.com/diagrammo/remark-dgmo#-live-links-on-by-default).
 
+## Folding in the page
+
+Mindmap, org, sitemap, group, section and note folds can be opened and closed
+by a reader. This is off by default. Turn it on with `fold: true`:
+
+```js
+integrations: [dgmo({ fold: true })],
+```
+
+The integration then adds remark-dgmo's fold script to every page. A click or
+Enter on a toggle draws that diagram again with the fold flipped, for that
+reader only; nothing is saved.
+
+The cost lands on your build. The fold script loads dgmo's renderer on the
+first fold, so a reader who never folds downloads none of it, but the bundler
+emits the renderer's chunks into `dist/` anyway. On this repo's fixture
+(2026-11-07): about 2 KB more eager JS gzipped, and 197 JS chunks instead of 3.
+
+With `fold` off, a folded thing still shows its collapse bar, but no toggle
+looks clickable.
+
 ## Working reference site
 
 [`tests/fixture/`](./tests/fixture/) is a complete minimal Astro 6 site running this integration. Copy [`tests/fixture/astro.config.mjs`](./tests/fixture/astro.config.mjs) + [`tests/fixture/src/layouts/Base.astro`](./tests/fixture/src/layouts/Base.astro) as a starting template.
