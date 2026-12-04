@@ -9,34 +9,41 @@ describe('astro-dgmo integration shim', () => {
     expect(integration.hooks['astro:config:setup']).toBeInstanceOf(Function);
   });
 
-  it('registers remark-dgmo via updateConfig and injects the client script', async () => {
-    const integration = dgmoIntegration({ mode: 'showcase' });
-    const updateConfig = vi.fn();
-    const injectScript = vi.fn();
-    await integration.hooks['astro:config:setup']!({
-      updateConfig,
-      injectScript,
-    } as never);
+  // The hook imports remark-dgmo and dgmo cold, which ran past vitest's 5 s
+  // default on a loaded gate machine (0.11.19 release). The timeout only says
+  // "must not hang"; it asserts nothing about speed.
+  it(
+    'registers remark-dgmo via updateConfig and injects the client script',
+    { timeout: 60_000 },
+    async () => {
+      const integration = dgmoIntegration({ mode: 'showcase' });
+      const updateConfig = vi.fn();
+      const injectScript = vi.fn();
+      await integration.hooks['astro:config:setup']!({
+        updateConfig,
+        injectScript,
+      } as never);
 
-    expect(updateConfig).toHaveBeenCalledOnce();
-    const arg = updateConfig.mock.calls[0][0];
-    expect(arg.markdown.remarkPlugins).toHaveLength(1);
-    const [plugin, opts] = arg.markdown.remarkPlugins[0];
-    expect(typeof plugin).toBe('function');
-    // user-supplied options pass through…
-    expect(opts.mode).toBe('showcase');
-    // …and the legacy class-name shim is appended automatically
-    expect(opts.legacyClassNames).toEqual(
-      expect.arrayContaining(['astro-dgmo', 'astro-dgmo-card'])
-    );
+      expect(updateConfig).toHaveBeenCalledOnce();
+      const arg = updateConfig.mock.calls[0][0];
+      expect(arg.markdown.remarkPlugins).toHaveLength(1);
+      const [plugin, opts] = arg.markdown.remarkPlugins[0];
+      expect(typeof plugin).toBe('function');
+      // user-supplied options pass through…
+      expect(opts.mode).toBe('showcase');
+      // …and the legacy class-name shim is appended automatically
+      expect(opts.legacyClassNames).toEqual(
+        expect.arrayContaining(['astro-dgmo', 'astro-dgmo-card'])
+      );
 
-    // two injections: the client script, then the color-mode stylesheet
-    expect(injectScript).toHaveBeenCalledTimes(2);
-    const [stage, code] = injectScript.mock.calls[0];
-    expect(stage).toBe('page');
-    expect(typeof code).toBe('string');
-    expect(code.length).toBeGreaterThan(0);
-  });
+      // two injections: the client script, then the color-mode stylesheet
+      expect(injectScript).toHaveBeenCalledTimes(2);
+      const [stage, code] = injectScript.mock.calls[0];
+      expect(stage).toBe('page');
+      expect(typeof code).toBe('string');
+      expect(code.length).toBeGreaterThan(0);
+    }
+  );
 
   // 🔴 Issue 507. Under the default `colorMode: 'auto'` every fence renders
   // TWO SVGs, and only `remark-dgmo/client.css` hides the one you are not in.
