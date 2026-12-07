@@ -57,3 +57,16 @@ overrides:
   'source-map-js': '>=1.2.2 <2'
   'undici@7': '>=7.30.1 <8'
   'undici@8': '>=8.12.2 <9'
+
+# pnpm 12 prep (#2788): exact versions exempt from `no-downgrade`, never names (pnpm 12
+# rejects a name: ERR_PNPM_TRUST_DOWNGRADE). Probed 2026-12-07 with pnpm 12.26.0. Each is the
+# NEWEST release of an older line that a newer line (with different trust signals) has
+# overtaken, so no newer version in range exists to move to. All transitive unless noted.
+# Drop an entry once nothing resolves it.
+#   chokidar 4.0.3          last 4.x, published 2024-12-18; 5.x and 6.x exist
+#   jscpd 4.3.0             last 4.x (dist-tag latest-4, direct devDependency); 5.x exists
+#   undici-types 6.21.0     last 6.x (@types/node 22 line); newer majors exist
+trustPolicyExclude:
+  - 'chokidar@4.0.3'
+  - 'jscpd@4.3.0'
+  - 'undici-types@6.21.0'
