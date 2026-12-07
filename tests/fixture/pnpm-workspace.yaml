@@ -24,3 +24,10 @@ minimumReleaseAgeExclude:
 overrides:
   esbuild: '>=0.28.1 <1'
   sharp: '>=0.35.0 <1'
+
+# pnpm >=11 fails an install on any unreviewed dependency build script
+# (strictDepBuilds, ERR_PNPM_IGNORED_BUILDS). pnpm 10 never ran these here
+# (it ignores builds unless allowed), so each is reviewed and denied rather
+# than newly allowed: behaviour is unchanged. diagrammo/diagrammo#2789.
+allowBuilds:
+  esbuild: false
