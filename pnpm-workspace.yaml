@@ -77,3 +77,17 @@ trustPolicyExclude:
 # than newly allowed: behaviour is unchanged. diagrammo/diagrammo#2789.
 allowBuilds:
   esbuild: false
+
+# 🔴 Astro compiler on CPUs without BMI2 (anchor: i7-3720QM, Ivy Bridge).
+# @astrojs/compiler-binding-linux-x64-gnu 0.5.3 has BMI2 instructions and dies
+# with SIGILL on LOAD, before any try/catch, which is a desktop crash toast.
+# The patch skips the native binary when /proc/cpuinfo lacks bmi2, and the
+# wasm32 entry installs the WASI build it then falls back to. Same patch as
+# diagrammo-ecosystem-docs bc4cc39 and diagrammo_app_site b6fd9a9. Name-only
+# key, so a version bump re-applies it or fails the install loudly.
+# Added 2026-12-07 (diagrammo/diagrammo#2799 follow-up).
+patchedDependencies:
+  '@astrojs/compiler-binding': patches/@astrojs__compiler-binding.patch
+supportedArchitectures:
+  os: [current]
+  cpu: [current, wasm32]

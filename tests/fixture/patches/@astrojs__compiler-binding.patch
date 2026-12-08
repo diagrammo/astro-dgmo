@@ -1,0 +1,27 @@
+diff --git a/index.js b/index.js
+index 3ad6eb7c7c2529d2057b4eccd545f3b132408b57..8c0162e6a427e4528ddf4d7aaaba6aaac4bf61cb 100644
+--- a/index.js
++++ b/index.js
+@@ -527,7 +527,21 @@ function requireNative() {
+   }
+ }
+ 
+-nativeBinding = requireNative()
++// diagrammo patch (patches/@astrojs__compiler-binding.patch): the prebuilt
++// linux-x64 binary needs BMI2 (x86-64-v3) and dies with SIGILL *on load* on
++// older CPUs, before any try/catch can help. Skip it there; the WASI
++// fallback below then loads @astrojs/compiler-binding-wasm32-wasi.
++function cpuLacksBmi2() {
++  if (process.platform !== 'linux' || process.arch !== 'x64' || process.env.NAPI_RS_NATIVE_LIBRARY_PATH) return false
++  try {
++    const flags = require('fs').readFileSync('/proc/cpuinfo', 'utf8').match(/^flags\s*:(.*)$/m)
++    return !!flags && !/\sbmi2(\s|$)/.test(flags[1])
++  } catch {
++    return false
++  }
++}
++
++nativeBinding = cpuLacksBmi2() ? null : requireNative()
+ 
+ if (!nativeBinding || process.env.NAPI_RS_FORCE_WASI) {
+   let wasiBinding = null
