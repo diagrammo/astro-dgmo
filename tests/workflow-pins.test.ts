@@ -45,6 +45,23 @@ describe('workflow action pins', () => {
     expect(unpinned).toEqual([]);
   });
 
+  // The majors taken in diagrammo/diagrammo#2801. A pin that slides back to an
+  // older release, in any workflow, fails here.
+  it.each([
+    ['actions/checkout', 7],
+    ['actions/setup-node', 7],
+    ['actions/upload-pages-artifact', 5],
+    ['actions/deploy-pages', 5],
+    ['softprops/action-gh-release', 3],
+  ])('pins %s at major %i or later', (action, major) => {
+    const pins = uses.filter(({ text }) => text.includes(`${action}@`));
+    expect(pins.length).toBeGreaterThan(0);
+    const older = pins
+      .filter(({ text }) => !(Number(/#\s*v(\d+)\./.exec(text)?.[1]) >= major))
+      .map(({ file, line, text }) => `${file}:${line} ${text.trim()}`);
+    expect(older).toEqual([]);
+  });
+
   it('has Dependabot keep the github-actions pins current', () => {
     const config = readFileSync(resolve(github, 'dependabot.yml'), 'utf8');
     expect(config).toMatch(/package-ecosystem:\s*['"]?github-actions['"]?/);
