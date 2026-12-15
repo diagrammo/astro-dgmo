@@ -13,7 +13,9 @@ overrides:
   undici@8: '>=8.12.2 <9'
 
 patchedDependencies:
-  '@astrojs/compiler-binding': 9128af6dadfc800873d8dd7784a288f7d565c1cbb89eaedd37dcd6ba560320b2
+  '@astrojs/compiler-binding':
+    hash: 9128af6dadfc800873d8dd7784a288f7d565c1cbb89eaedd37dcd6ba560320b2
+    path: patches/@astrojs__compiler-binding.patch
 
 importers:
 
