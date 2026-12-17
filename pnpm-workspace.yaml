@@ -51,6 +51,7 @@ minimumReleaseAgeExclude:
 # only this file, so Dependabot (which runs pnpm 11) dropped them from the
 # lockfile and CI's frozen install refused it (diagrammo/diagrammo#2658).
 overrides:
+  'css-what@7': '>=8.1.0 <9'
   'esbuild': '>=0.28.1 <1'
   'js-yaml': '>=4.3.2 <5'
   'sharp': '>=0.35.0 <1'
