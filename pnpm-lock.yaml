@@ -13,7 +13,9 @@ overrides:
   undici@8: '>=8.12.2 <9'
 
 patchedDependencies:
-  '@astrojs/compiler-binding': 9128af6dadfc800873d8dd7784a288f7d565c1cbb89eaedd37dcd6ba560320b2
+  '@astrojs/compiler-binding':
+    hash: cad57e95d8575702077f2474c6b1888c04cab7a75ac0d10f0c8b25614704d186
+    path: patches/@astrojs__compiler-binding.patch
 
 importers:
 
@@ -3552,7 +3554,7 @@ snapshots:
   '@astrojs/compiler-binding-win32-x64-msvc@0.6.0':
     optional: true
 
-  '@astrojs/compiler-binding@0.6.0(patch_hash=9128af6dadfc800873d8dd7784a288f7d565c1cbb89eaedd37dcd6ba560320b2)':
+  '@astrojs/compiler-binding@0.6.0(patch_hash=cad57e95d8575702077f2474c6b1888c04cab7a75ac0d10f0c8b25614704d186)':
     optionalDependencies:
       '@astrojs/compiler-binding-android-arm64': 0.6.0
       '@astrojs/compiler-binding-darwin-arm64': 0.6.0
@@ -3567,7 +3569,7 @@ snapshots:
 
   '@astrojs/compiler-rs@0.6.0(@typescript-eslint/types@8.75.0)':
     dependencies:
-      '@astrojs/compiler-binding': 0.6.0(patch_hash=9128af6dadfc800873d8dd7784a288f7d565c1cbb89eaedd37dcd6ba560320b2)
+      '@astrojs/compiler-binding': 0.6.0(patch_hash=cad57e95d8575702077f2474c6b1888c04cab7a75ac0d10f0c8b25614704d186)
       esrap: 2.4.2(@typescript-eslint/types@8.75.0)
     transitivePeerDependencies:
       - '@typescript-eslint/types'

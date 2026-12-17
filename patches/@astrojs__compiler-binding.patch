@@ -1,27 +1,44 @@
 diff --git a/index.js b/index.js
-index 3ad6eb7c7c2529d2057b4eccd545f3b132408b57..8c0162e6a427e4528ddf4d7aaaba6aaac4bf61cb 100644
+index 302b831280cd80f5b11cd8bdf26e2e8e6aa2437b..6c77c201fbe0a54b5be6f724c69545e0767cf131 100644
 --- a/index.js
 +++ b/index.js
-@@ -527,7 +527,21 @@ function requireNative() {
-   }
+@@ -601,11 +601,28 @@ if (
+       __napiWasiFlavors.join(', '),
+   )
  }
- 
--nativeBinding = requireNative()
 +// diagrammo patch (patches/@astrojs__compiler-binding.patch): the prebuilt
 +// linux-x64 binary needs BMI2 (x86-64-v3) and dies with SIGILL *on load* on
-+// older CPUs, before any try/catch can help. Skip it there; the WASI
-+// fallback below then loads @astrojs/compiler-binding-wasm32-wasi.
++// older CPUs, before any try/catch can help. Skip it there (both
++// requireNative() call sites); the WASI fallback then loads
++// @astrojs/compiler-binding-wasm32-wasi.
 +function cpuLacksBmi2() {
 +  if (process.platform !== 'linux' || process.arch !== 'x64' || process.env.NAPI_RS_NATIVE_LIBRARY_PATH) return false
 +  try {
-+    const flags = require('fs').readFileSync('/proc/cpuinfo', 'utf8').match(/^flags\s*:(.*)$/m)
++    const flags = readFileSync('/proc/cpuinfo', 'utf8').match(/^flags\s*:(.*)$/m)
 +    return !!flags && !/\sbmi2(\s|$)/.test(flags[1])
 +  } catch {
 +    return false
 +  }
 +}
++const lacksBmi2 = cpuLacksBmi2()
 +
-+nativeBinding = cpuLacksBmi2() ? null : requireNative()
+ const forceWasiError = process.env.NAPI_RS_FORCE_WASI === 'error'
+ const forceWasi =
+   process.env.NAPI_RS_FORCE_WASI === 'true' ||
+   forceWasiError ||
+-  __napiWasiFlavorRequested
++  __napiWasiFlavorRequested ||
++  lacksBmi2
  
- if (!nativeBinding || process.env.NAPI_RS_FORCE_WASI) {
-   let wasiBinding = null
+ if (!forceWasi) {
+   nativeBinding = requireNative()
+@@ -708,7 +725,8 @@ if (!nativeBinding || forceWasi) {
+     !wasiBindingLoaded &&
+     forceWasi &&
+     !forceWasiError &&
+-    !__napiWasiFlavorRequested
++    !__napiWasiFlavorRequested &&
++    !lacksBmi2
+   ) {
+     nativeBinding = requireNative()
+     __napiRequiredNativeBinding = nativeBinding
