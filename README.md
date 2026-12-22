@@ -36,21 +36,19 @@ npm install astro-dgmo @diagrammo/dgmo
 
 `@diagrammo/dgmo` is a peer dependency.
 
-### On Astro 7, add one more package
-
-```bash
-pnpm add @astrojs/markdown-remark
-```
+### On Astro 7, nothing more to install
 
 Astro 7 changed its default Markdown processor to Sätteri, which does not run
-remark plugins — and diagrams are rendered by one. Without this package Astro
-stops the build and tells you to install it.
+remark plugins — and diagrams are rendered by one. `astro-dgmo` depends on
+`@astrojs/markdown-remark` itself (since 0.11.22), so a fresh Astro 7 or
+Starlight scaffold builds with no extra package. Before 0.11.22 you had to run
+`pnpm add @astrojs/markdown-remark` yourself, or the first build stopped.
 
-With it installed there is nothing else to do: `astro-dgmo` puts the site back
-on the `unified` processor it has always rendered through, so Markdown behaves
-exactly as it did on Astro 6, and prints a one-line notice saying it did. If you
-would rather own that yourself, configure `unified` and the integration adds
-itself to your processor instead of replacing it:
+`astro-dgmo` puts the site back on the `unified` processor it has always
+rendered through, so Markdown behaves exactly as it did on Astro 6, and prints a
+one-line notice saying it did. If you would rather own that yourself, configure
+`unified` and the integration adds itself to your processor instead of
+replacing it:
 
 ```js
 import { unified } from '@astrojs/markdown-remark';
@@ -61,7 +59,7 @@ export default defineConfig({
 });
 ```
 
-Astro 4, 5 and 6 need none of this.
+Astro 4, 5 and 6 never use that package; the integration skips it there.
 
 ## Quick start
 

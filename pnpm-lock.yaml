@@ -20,13 +20,13 @@ importers:
 
   .:
     dependencies:
+      '@astrojs/markdown-remark':
+        specifier: ^7.0.0
+        version: 7.4.0
       remark-dgmo:
         specifier: '>=0.17.8 <1'
         version: 0.17.8(@diagrammo/dgmo@0.106.0(@lezer/common@1.5.2)(@lezer/highlight@1.2.3)(@lezer/lr@1.4.10))
     devDependencies:
-      '@astrojs/markdown-remark':
-        specifier: ^7.3.1
-        version: 7.4.0
       '@diagrammo/dgmo':
         specifier: '>=0.106.0 <1'
         version: 0.106.0(@lezer/common@1.5.2)(@lezer/highlight@1.2.3)(@lezer/lr@1.4.10)

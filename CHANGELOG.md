@@ -3,6 +3,10 @@
 Releases before 0.7.0 are documented at
 https://github.com/diagrammo/astro-dgmo/releases
 
+## 0.11.22
+
+- **A fresh Astro 7 or Starlight scaffold now builds on the first try.** `@astrojs/markdown-remark` moves from an optional peer to a dependency. Before, a site that had not installed it by hand failed `astro build` with "no longer installed by default now that Sätteri is the default Markdown processor". Astro 4-6 builds are unchanged: the integration still takes the `remarkPlugins` path there.
+
 ## 0.11.20
 
 - **A reader can fold and unfold a diagram in the page, with `fold: true`.** Mindmap, org, sitemap, group, section and note toggles open and close for that reader only; nothing is saved. Folding is off by default, and a site that leaves it off ships the same client bytes as before. The README's _Folding in the page_ says what it costs a build. Needs `remark-dgmo` 0.17.5 or later. Under `fold: true` the integration adds remark-dgmo's fold script to every page.
