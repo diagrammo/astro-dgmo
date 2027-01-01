@@ -148,7 +148,7 @@ export default function dgmoIntegration(
             (opts?.hastPlugins?.length ?? 0);
           if (strandedCount > 0) {
             logger.warn(
-              `The \`${(processor as { name?: string })?.name ?? 'configured'}\` processor being replaced already ` +
+              `The \`${processor?.name ?? 'configured'}\` processor being replaced already ` +
                 `carries ${strandedCount} plugin(s) registered by integrations that ran before astro-dgmo ` +
                 `(Starlight registers its \`:::\` asides this way). Those plugins CANNOT be carried over and ` +
                 `their output will be missing. Fix: list dgmo() BEFORE those integrations in \`integrations: []\`, ` +
@@ -168,7 +168,7 @@ export default function dgmoIntegration(
           };
           logger.warn(
             `astro-dgmo renders diagrams through a remark plugin, which your ` +
-              `\`${(processor as { name?: string })?.name ?? 'configured'}\` Markdown processor does not run. ` +
+              `\`${processor?.name ?? 'configured'}\` Markdown processor does not run. ` +
               `Switching \`markdown.processor\` to \`unified()\` so diagrams render, ` +
               `carrying the ${md.remarkPlugins?.length ?? 0} remark and ` +
               `${md.rehypePlugins?.length ?? 0} rehype plugins already registered. ` +

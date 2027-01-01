@@ -1,6 +1,19 @@
 import { describe, it, expect, vi } from 'vitest';
 import dgmoIntegration from '../src/index.js';
 
+/** What these tests read back from the integration's `updateConfig` call. */
+interface ConfigUpdate {
+  markdown: {
+    remarkPlugins: [
+      unknown,
+      { mode?: string; fold?: boolean; legacyClassNames?: string[] },
+    ][];
+    processor?: unknown;
+  };
+}
+type UpdateConfig = (update: ConfigUpdate) => void;
+type InjectScript = (stage: string, code: string) => void;
+
 describe('astro-dgmo integration shim', () => {
   it('returns an Astro integration with name "astro-dgmo"', () => {
     const integration = dgmoIntegration();
@@ -17,8 +30,8 @@ describe('astro-dgmo integration shim', () => {
     { timeout: 60_000 },
     async () => {
       const integration = dgmoIntegration({ mode: 'showcase' });
-      const updateConfig = vi.fn();
-      const injectScript = vi.fn();
+      const updateConfig = vi.fn<UpdateConfig>();
+      const injectScript = vi.fn<InjectScript>();
       await integration.hooks['astro:config:setup']!({
         updateConfig,
         injectScript,
@@ -52,7 +65,7 @@ describe('astro-dgmo integration shim', () => {
   // a green build and no warning. If these go red, that is back.
   describe('color-mode stylesheet (issue 507)', () => {
     async function stagesFor(options?: Parameters<typeof dgmoIntegration>[0]) {
-      const injectScript = vi.fn();
+      const injectScript = vi.fn<InjectScript>();
       await dgmoIntegration(options).hooks['astro:config:setup']!({
         updateConfig: vi.fn(),
         injectScript,
@@ -87,8 +100,8 @@ describe('astro-dgmo integration shim', () => {
   // no fold code, so the bundler never reaches the renderer's chunks.
   describe('fold in the page (#1741)', () => {
     async function setup(options?: Parameters<typeof dgmoIntegration>[0]) {
-      const injectScript = vi.fn();
-      const updateConfig = vi.fn();
+      const injectScript = vi.fn<InjectScript>();
+      const updateConfig = vi.fn<UpdateConfig>();
       await dgmoIntegration(options).hooks['astro:config:setup']!({
         updateConfig,
         injectScript,
@@ -120,8 +133,8 @@ describe('astro-dgmo integration shim', () => {
     const integration = dgmoIntegration({
       legacyClassNames: ['custom-alias'],
     });
-    const updateConfig = vi.fn();
-    const injectScript = vi.fn();
+    const updateConfig = vi.fn<UpdateConfig>();
+    const injectScript = vi.fn<InjectScript>();
     await integration.hooks['astro:config:setup']!({
       updateConfig,
       injectScript,
@@ -157,8 +170,8 @@ describe('the Markdown processor Astro 7 hands us', () => {
       });
     }
     const { default: integration } = await import('../src/index.js');
-    const updateConfig = vi.fn();
-    const injectScript = vi.fn();
+    const updateConfig = vi.fn<UpdateConfig>();
+    const injectScript = vi.fn<InjectScript>();
     const warn = vi.fn();
     await integration().hooks['astro:config:setup']!({
       config,
